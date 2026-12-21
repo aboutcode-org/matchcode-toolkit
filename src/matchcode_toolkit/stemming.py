@@ -82,7 +82,7 @@ def get_parser(location):
 
 
 def add_to_mutation_index(node, mutation_index):
-    if content := node.text.decode():
+    if content := node.text.decode("utf-8", errors="replace"):
         end_point = node.end_point
         start_point = node.start_point
         mutation_index[(end_point.row, end_point.column)] = {
@@ -150,7 +150,7 @@ def get_stem_code(location):
     # Apply mutations bottom-up
     mutations = dict(sorted(mutations.items(), reverse=True))
     # Ensure the text always ends with a newline character.
-    text = source.decode().rstrip("\n") + "\n"
+    text = source.decode("utf-8", errors="replace").rstrip("\n") + "\n"
     cur_count = 0
     lines = text.splitlines(keepends=True)
     successive_line_count = [cur_count := cur_count + len(line) for line in lines]
