@@ -19,6 +19,7 @@ from matchcode_toolkit.fingerprinting import _create_directory_fingerprint
 from matchcode_toolkit.fingerprinting import _get_resource_subpath
 from matchcode_toolkit.fingerprinting import compute_codebase_directory_fingerprints
 from matchcode_toolkit.fingerprinting import create_content_fingerprint
+from matchcode_toolkit.fingerprinting import create_file_fingerprints
 from matchcode_toolkit.fingerprinting import create_halohash_chunks
 from matchcode_toolkit.fingerprinting import create_structure_fingerprint
 from matchcode_toolkit.fingerprinting import get_file_fingerprint_hashes
@@ -172,6 +173,16 @@ class TestFingerprintingFunctions(FileBasedTesting):
         self.assertEqual(expected_result2_fingerprint, result2_fingerprint)
 
         self.assertEqual(2, byte_hamming_distance(result1_fingerprint, result2_fingerprint))
+
+    def test_get_file_fingerprint_hashes_non_utf8_file(self):
+        test_file = self.get_test_loc("latin1.c")
+        result = get_file_fingerprint_hashes(test_file)
+        self.assertEqual("0000002e02996e7cf022d506890114209cbf48fe", result["halo1"])
+
+        # The ScanCode.io line_by_pos relies on this decoding to map snippet positions
+        with open(test_file, "rb") as f:
+            content = f.read().decode("utf-8", errors="replace")
+        self.assertEqual(create_file_fingerprints(content=content), result)
 
     @classmethod
     def _create_snippet_mappings_by_snippets(cls, snippets):

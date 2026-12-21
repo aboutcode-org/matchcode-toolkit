@@ -222,7 +222,7 @@ def get_file_fingerprint_hashes(
     if not (filetype.is_file(location) and ft.is_text):
         return {}
 
-    with open(location) as f:
+    with open(location, encoding="utf-8", errors="replace") as f:
         content = f.read()
 
     return create_file_fingerprints(
