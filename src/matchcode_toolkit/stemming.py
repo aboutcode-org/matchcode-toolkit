@@ -89,7 +89,8 @@ def add_to_mutation_index(node, mutation_index):
             "type": node.type,
             "content": content,
             "start_point": (start_point.row, start_point.column),
-            "end_point": (end_point.row, end_point.column),
+            "start_byte": node.start_byte,
+            "end_byte": node.end_byte,
         }
 
 
@@ -108,24 +109,18 @@ def traverse(node, language_info, mutation_index):
         traverse(child, language_info, mutation_index)
 
 
-def apply_mutation(text, start_point, end_point, replacement, successive_line_count):
-    """Mutate tokens between start and end points with replacement string."""
-
-    start_row, start_col = start_point
-    end_row, end_col = end_point
-
-    # Compute 1D mutation position from 2D coordinates
-    start_index = successive_line_count[start_row] + start_col
-    end_index = successive_line_count[end_row] + end_col
-
-    modified_text = text[:start_index] + replacement + text[end_index:]
-    modified_lines = modified_text.splitlines(keepends=True)
+def apply_mutation(source, start_byte, end_byte, start_row, replacement):
+    """Mutate tokens between start and end bytes with replacement bytes."""
+    modified_source = source[:start_byte] + replacement + source[end_byte:]
+    # Split on "\n" only, as tree-sitter does to count the rows
+    modified_lines = modified_source.split(b"\n")
 
     # Remove empty comment lines.
-    if not replacement and modified_lines[start_row].strip() == "":
+    start_line = modified_lines[start_row].decode("utf-8", errors="replace")
+    if not replacement and not start_line.strip():
         del modified_lines[start_row]
 
-    return "".join(modified_lines)
+    return b"\n".join(modified_lines)
 
 
 def get_stem_code(location):
@@ -150,18 +145,15 @@ def get_stem_code(location):
     # Apply mutations bottom-up
     mutations = dict(sorted(mutations.items(), reverse=True))
     # Ensure the text always ends with a newline character.
-    text = source.decode("utf-8", errors="replace").rstrip("\n") + "\n"
-    cur_count = 0
-    lines = text.splitlines(keepends=True)
-    successive_line_count = [cur_count := cur_count + len(line) for line in lines]
-    successive_line_count.insert(0, 0)
+    source = source.rstrip(b"\n") + b"\n"
 
+    # tree-sitter positions are byte offsets: mutate the bytes, decode at the end
     for value in mutations.values():
-        text = apply_mutation(
-            text=text,
-            end_point=value["end_point"],
-            start_point=value["start_point"],
-            replacement=("idf" if value["type"] == "identifier" else ""),
-            successive_line_count=successive_line_count,
+        source = apply_mutation(
+            source=source,
+            start_byte=value["start_byte"],
+            end_byte=value["end_byte"],
+            start_row=value["start_point"][0],
+            replacement=(b"idf" if value["type"] == "identifier" else b""),
         )
-    return text
+    return source.decode("utf-8", errors="replace")
