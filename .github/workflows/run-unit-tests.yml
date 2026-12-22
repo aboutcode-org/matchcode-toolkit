@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
 
     steps:
       - name: Checkout code
@@ -36,4 +36,4 @@ jobs:
         run: pip install -e .[testing]
 
       - name: Run tests
-        run: pytest -n 2 -vvs --ignore src/matchcode_toolkit/pipelines
+        run: pytest -n 2 -vvs tests src --ignore src/matchcode_toolkit/pipelines
