@@ -1,6 +1,11 @@
 Changelog
 =========
 
+v7.3.0
+------
+
+*2026-12-22* -- Fingerprint and stem text files that are not UTF-8. Fix the code stemming offsets after non-ASCII characters. Drop Python 3.9 and 3.10 support. Remove the pinned requirements files.
+
 v7.2.2
 ------
 
