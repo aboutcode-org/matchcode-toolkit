@@ -33,7 +33,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install dependencies
-        run: pip install -e .[testing]
+        run: pip install -e ".[testing]"
 
       - name: Run tests
         run: pytest -n 2 -vvs tests src --ignore src/matchcode_toolkit/pipelines
